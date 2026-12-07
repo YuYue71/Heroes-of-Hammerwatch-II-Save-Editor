@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.0
+
+- Add an instant Traditional Chinese / English interface switch.
+- Localize navigation, class labels, fields, review dialogs, validation messages, and import guidance.
+- Preserve the active character, tab, search query, and pending edits while switching.
+- Remember the interface language across launches and changing localhost ports.
+- Update bilingual documentation and portable/source release packages.
+
 ## v0.3.0
 
 - Translate class and specialization labels into Traditional Chinese.

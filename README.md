@@ -1,4 +1,4 @@
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.4.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![UI](https://img.shields.io/badge/UI-HTML%20%2F%20CSS%20%2F%20JavaScript-blue)
@@ -17,7 +17,7 @@
 
 ### 關於
 
-Heroes of Hammerwatch II 存檔工坊是以 Java 與 HTML 開發的本機存檔編輯工具, 提供城鎮資源, 角色資料與屬性點數的結構化編輯. 支援已驗證的 H2SV v2, v3, v4 格式, 編輯結果以獨立 `.hps` 檔案匯出
+Heroes of Hammerwatch II 存檔工坊是以 Java 與 HTML 開發的本機存檔編輯工具, 提供中英雙語介面與城鎮資源, 角色資料與屬性點數的結構化編輯. 支援已驗證的 H2SV v2, v3, v4 格式, 編輯結果以獨立 `.hps` 檔案匯出
 
 存檔解析與修改均在使用者電腦完成. 本專案為非官方工具, 不包含遊戲素材或玩家存檔
 
@@ -26,7 +26,7 @@ Heroes of Hammerwatch II 存檔工坊是以 Java 與 HTML 開發的本機存檔�
 - **存檔管理**: 自動辨識本機與 Steam Cloud 本機副本, 按來源與編號分組, 選取最後修改時間最新的存檔
 - **城鎮與角色編輯**: 修改城鎮 NG+, 七種資源, 角色名稱, 等級, 經驗值與其他現有欄位
 - **屬性點數分析**: 區分手動投入, 藥劑加成與額外來源, 結合本機遊戲規則計算成就獎勵與剩餘可分配點數
-- **欄位檢索與變更管理**: 搜尋欄位與數值, 檢視修改前後差異, 支援單項與全部還原
+- **雙語操作與變更管理**: 即時切換中文或英文, 搜尋欄位與數值, 檢視修改差異並還原變更
 - **資料保留**: 保留未修改的區塊與已保存的冒險資料, 初始角色記錄與校驗不符的存檔維持唯讀
 - **驗證匯出**: 產生數字檔名的 `.hps`, 重新解析並驗證資料與校驗碼, 保留來源檔案
 
@@ -34,8 +34,8 @@ Heroes of Hammerwatch II 存檔工坊是以 Java 與 HTML 開發的本機存檔�
 
 適用 Windows 64 位元電腦. 已附 Java 執行環境, 不需要另外安裝 Java
 
-1. 打開此專案的 GitHub **Releases** 頁面, 找到 v0.3.0
-2. 在 **Assets** 下載 `HoH2SaveEditor-v0.3.0-windows-x64.zip`. 一般使用者選這個檔案即可
+1. 打開此專案的 GitHub **Releases** 頁面, 找到 v0.4.0
+2. 在 **Assets** 下載 `HoH2SaveEditor-v0.4.0-windows-x64.zip`. 一般使用者選這個檔案即可
 3. 在下載的 ZIP 上按右鍵, 選擇 **全部解壓縮**
 4. 打開解壓後的 `HoH2SaveEditor` 資料夾, 連按兩下 `HoH2SaveEditor.exe`
 5. 編輯畫面會自動在瀏覽器開啟. 這是電腦上的本機介面, 不會上傳你的存檔
@@ -54,11 +54,13 @@ java -jar .\HoH2SaveEditor.jar
 
 保留 JAR 旁的 `lib/`. 也可透過 `pom.xml` 載入 Maven/IDE; Maven plugins 與相依元件需先取得
 
-建立 Windows 可攜版時, 使用 Eclipse Temurin JDK 17 執行 `package-windows.ps1`, 輸出位於 `dist/v0.3.0/HoH2SaveEditor/`. 發布時封裝完整資料夾. 原始碼包不含 Java 執行環境
+建立 Windows 可攜版時, 使用 Eclipse Temurin JDK 17 執行 `package-windows.ps1`, 輸出位於 `dist/v0.4.0/HoH2SaveEditor/`. 發布時封裝完整資料夾. 原始碼包不含 Java 執行環境
 
 </details>
 
 ### 使用方式
+
+右上角的 **English** 按鈕可切換為英文, 英文介面按 **中文** 即可切回中文. 程式會記住你的選擇, 切換時保留目前角色, 分頁與尚未套用的輸入
 
 #### 1. 選擇要修改的存檔
 
@@ -70,7 +72,7 @@ java -jar .\HoH2SaveEditor.jar
 
 #### 2. 修改數值
 
-左側選擇 **城鎮與資源** 或要編輯的角色, 在對應欄位輸入數值. 角色清單中的職業與專精以中文顯示, 玩家原本設定的名字會保留
+左側選擇 **城鎮與資源** 或要編輯的角色, 在對應欄位輸入數值. 角色清單中的職業與專精會依所選語言顯示, 玩家原本設定的名字會保留
 
 按 **修改清單** 檢查原值與新值. 若改錯, 可以還原單一項目或全部修改. 輸入的變更會先保留在修改器內, 原始存檔不會被覆寫
 
@@ -129,7 +131,7 @@ java -jar .\HoH2SaveEditor.jar
 
 ### About
 
-Heroes of Hammerwatch II Save Editor is a local editing tool built with Java and HTML. It provides structured editing of town resources, character data, and attribute points, supports tested H2SV v2, v3, and v4 formats, and exports changes as a separate `.hps` file
+Heroes of Hammerwatch II Save Editor is a local editing tool built with Java and HTML. Its Chinese and English interfaces provide structured editing of town resources, character data, and attribute points, supports tested H2SV v2, v3, and v4 formats, and exports changes as a separate `.hps` file
 
 Save parsing and editing take place on the user's computer. This unofficial project includes no game assets or player saves
 
@@ -138,7 +140,7 @@ Save parsing and editing take place on the user's computer. This unofficial proj
 - **Save discovery**: Identify local saves and local Steam Cloud copies, group them by source and profile number, and select the most recently modified file
 - **Town and character editing**: Edit town NG+, seven resources, character names, levels, experience, and other existing fields
 - **Attribute analysis**: Separate allocated points, elixir bonuses, and extra sources; use installed game rules to calculate accomplishment rewards and remaining points
-- **Field search and change review**: Search fields and values, compare edits, and revert individual changes or all changes
+- **Bilingual editing and change review**: Switch between Chinese and English, search fields and values, review edits, and revert changes
 - **Data preservation**: Retain unedited blocks and saved adventure data; keep initial character records and checksum-invalid saves read-only
 - **Verified export**: Generate a numerically named `.hps`, reparse and verify its data and checksum, and retain the source file
 
@@ -146,8 +148,8 @@ Save parsing and editing take place on the user's computer. This unofficial proj
 
 Requires 64-bit Windows. Java is included; no separate Java installation is needed
 
-1. Open this project's GitHub **Releases** page and find v0.3.0
-2. Under **Assets**, download `HoH2SaveEditor-v0.3.0-windows-x64.zip`. This is the package for regular users
+1. Open this project's GitHub **Releases** page and find v0.4.0
+2. Under **Assets**, download `HoH2SaveEditor-v0.4.0-windows-x64.zip`. This is the package for regular users
 3. Right-click the downloaded ZIP and select **Extract All**
 4. Open the extracted `HoH2SaveEditor` folder and double-click `HoH2SaveEditor.exe`
 5. The editor opens in your browser. It runs on your computer and does not upload saves
@@ -166,29 +168,31 @@ java -jar .\HoH2SaveEditor.jar
 
 Keep `lib/` beside the JAR. The included `pom.xml` supports Maven/IDE use; obtain Maven plugins and dependencies beforehand
 
-For a Windows portable build, run `package-windows.ps1` with Eclipse Temurin JDK 17. Archive its complete output folder, `dist/v0.3.0/HoH2SaveEditor/`. The source archive does not include a Java runtime
+For a Windows portable build, run `package-windows.ps1` with Eclipse Temurin JDK 17. Archive its complete output folder, `dist/v0.4.0/HoH2SaveEditor/`. The source archive does not include a Java runtime
 
 </details>
 
 ### Usage
 
+Select **English** in the upper-right corner to use English, or **中文** to switch back to Chinese. The editor remembers your choice and preserves the selected character, tab, and pending edits when switching
+
 #### 1. Choose a save
 
 Close the game and wait for Steam synchronization to finish before opening the editor
 
-The editor lists discovered saves automatically. Check the profile number, source location, and modification time, then select **開啟最新版本** (open latest). Local and Steam saves are listed separately
+The editor lists discovered saves automatically. Check the profile number, source location, and modification time, then select **Open latest** (open latest). Local and Steam saves are listed separately
 
-If your save is missing, select **手動載入** (manual load) and choose a `.hps` file. Local saves are normally in the `saves` folder inside the game installation. You can open the game's local files through your Steam library, then open `saves`
+If your save is missing, select **Open file** (manual load) and choose a `.hps` file. Local saves are normally in the `saves` folder inside the game installation. You can open the game's local files through your Steam library, then open `saves`
 
 #### 2. Edit values
 
-Select **城鎮與資源** (town and resources) or a character on the left, then enter values in the appropriate fields. Class and specialization labels are in Chinese; player-defined character names remain unchanged
+Select **Town and resources** (town and resources) or a character on the left, then enter values in the appropriate fields. Class and specialization labels follow your selected language; player-defined character names remain unchanged
 
-Select **修改清單** (change review) to compare original and edited values. Revert one change or all changes if needed. Edits stay in the editor until export; the source save is not overwritten
+Select **Change review** (change review) to compare original and edited values. Revert one change or all changes if needed. Edits stay in the editor until export; the source save is not overwritten
 
 #### 3. Download the edited save
 
-Select **匯出 .hps** (export) in the upper-right corner. Your browser downloads the file, usually to your computer's **Downloads** folder
+Select **Export .hps** (export) in the upper-right corner. Your browser downloads the file, usually to your computer's **Downloads** folder
 
 For example, opening `1000_6.hps` produces `1000.hps`. If the browser adds a suffix such as `(1)`, rename the file to a numeric name such as `1002.hps` before importing it into the game
 
@@ -205,7 +209,7 @@ To replace an existing profile, close the game first. For profile `1000`, move t
 
 **Steam Cloud users**: The editor displays the source directory below the editing panel. Cloud copies are stored separately from the game installation's `saves` folder. Before replacing a cloud copy directly, pause this game's Steam Cloud synchronization in its Steam properties; restore synchronization after checking the result in-game. Alternatively, add a local profile using the steps above, then copy it to the cloud through Save Profiles
 
-When finished, select **結束工具** (stop editor), then close the browser tab
+When finished, select **Stop editor** (stop editor), then close the browser tab
 
 #### Things to know
 
@@ -221,7 +225,7 @@ When finished, select **結束工具** (stop editor), then close the browser tab
 - Local Steam copies: `Steam/userdata/<account>/619820/remote/saves/`
 - Recovery backups: `%LOCALAPPDATA%/HeroesofHammerwatch2/save_backups/`
 
-Scanning includes `number.hps` and `number_backup-number.hps`, excluding `.hps.bak`. Use **重新掃描存檔** (rescan) to refresh the list or manually load files with other names. Manually loaded files with nonnumeric names default to `0.hps` on export
+Scanning includes `number.hps` and `number_backup-number.hps`, excluding `.hps.bak`. Use **Rescan saves** (rescan) to refresh the list or manually load files with other names. Manually loaded files with nonnumeric names default to `0.hps` on export
 
 If installation discovery fails, provide paths explicitly. This example uses the default Steam location:
 

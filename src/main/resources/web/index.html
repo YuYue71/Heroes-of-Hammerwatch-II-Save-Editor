@@ -5,42 +5,43 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>HoH II | 存檔工坊</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">H<span>II</span></span><div><p class="eyebrow">HEROES OF HAMMERWATCH II</p><h1>存檔工坊 <span class="version">0.3.0 / JAVA</span></h1></div></div>
-      <div class="toolbar"><button id="scan-btn" class="button">重新掃描存檔</button><button id="open-btn" class="button">手動載入</button><button id="export-btn" class="button primary" disabled>匯出 .hps</button><button id="shutdown-btn" class="button subtle">結束工具</button></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">H<span>II</span></span><div><p class="eyebrow">HEROES OF HAMMERWATCH II</p><h1><span data-i18n="存檔工坊">存檔工坊</span> <span class="version">0.4.0 / JAVA</span></h1></div></div>
+      <div class="toolbar"><button id="language-btn" class="button" type="button" lang="en">English</button><button id="scan-btn" class="button"><span data-i18n="重新掃描存檔">重新掃描存檔</span></button><button id="open-btn" class="button"><span data-i18n="手動載入">手動載入</span></button><button id="export-btn" class="button primary" disabled><span data-i18n="匯出 .hps">匯出 .hps</span></button><button id="shutdown-btn" class="button subtle"><span data-i18n="結束工具">結束工具</span></button></div>
     </header>
     <input type="file" id="file-input" accept=".hps" hidden>
     <div id="alert" class="alert" role="alert" hidden></div>
-    <details id="catalog-panel" class="catalog-panel" open><summary>自動找到的存檔</summary><p id="catalog-status" class="muted" aria-live="polite">正在掃描存檔...</p><p class="small-note">本機與 Steam Cloud 分開列出. 僅掃描數字.hps 與數字_備份編號.hps, 不將 .bak 混入日常輪替檔. 複製檔案可能影響修改時間, 請核對來源.</p><div id="save-list" class="save-list"></div></details>
+    <details id="catalog-panel" class="catalog-panel" open><summary><span data-i18n="自動找到的存檔">自動找到的存檔</span></summary><p id="catalog-status" class="muted" aria-live="polite"><span data-i18n="正在掃描存檔...">正在掃描存檔...</span></p><p class="small-note"><span data-i18n="本機與 Steam Cloud 分開列出. 僅掃描數字.hps 與數字_備份編號.hps, 不將 .bak 混入日常輪替檔. 複製檔案可能影響修改時間, 請核對來源.">本機與 Steam Cloud 分開列出. 僅掃描數字.hps 與數字_備份編號.hps, 不將 .bak 混入日常輪替檔. 複製檔案可能影響修改時間, 請核對來源.</span></p><div id="save-list" class="save-list"></div></details>
     <section id="empty" class="empty-state">
-      <p class="eyebrow gold">LOCAL SAVE EDITOR</p><h2>讓原始資料, 變成看得懂的數值.</h2>
-      <p class="intro">載入一份 .hps 存檔, 選擇角色, 修改數值.<br>Java 在本機解析與驗證, HTML 介面呈現修改結果.</p>
-      <button id="drop-zone" class="drop-zone"><span class="file-icon" aria-hidden="true">.hps</span><strong>選取或拖曳存檔到這裡</strong><span>支援已驗證的 H2SV v2 / v3 / v4 格式</span></button>
-      <div class="promises"><div><span>01</span><strong>原檔保留</strong><p>只讀入記憶體, 匯出使用新檔案.</p></div><div><span>02</span><strong>逐一編輯角色</strong><p>角色資料獨立, 保留其他角色內容.</p></div><div><span>03</span><strong>單一存檔匯出</strong><p>直接下載數字.hps, 依說明放入遊戲.</p></div></div>
-      <p class="small-note">請先退出遊戲. 已保存的冒險進度會原樣保留.</p>
+      <p class="eyebrow gold">LOCAL SAVE EDITOR</p><h2><span data-i18n="讓原始資料, 變成看得懂的數值.">讓原始資料, 變成看得懂的數值.</span></h2>
+      <p class="intro"><span data-i18n="載入一份 .hps 存檔, 選擇角色, 修改數值.">載入一份 .hps 存檔, 選擇角色, 修改數值.</span><br><span data-i18n="Java 在本機解析與驗證, HTML 介面呈現修改結果.">Java 在本機解析與驗證, HTML 介面呈現修改結果.</span></p>
+      <button id="drop-zone" class="drop-zone"><span class="file-icon" aria-hidden="true">.hps</span><strong><span data-i18n="選取或拖曳存檔到這裡">選取或拖曳存檔到這裡</span></strong><span><span data-i18n="支援已驗證的 H2SV v2 / v3 / v4 格式">支援已驗證的 H2SV v2 / v3 / v4 格式</span></span></button>
+      <div class="promises"><div><span>01</span><strong><span data-i18n="原檔保留">原檔保留</span></strong><p><span data-i18n="只讀入記憶體, 匯出使用新檔案.">只讀入記憶體, 匯出使用新檔案.</span></p></div><div><span>02</span><strong><span data-i18n="逐一編輯角色">逐一編輯角色</span></strong><p><span data-i18n="角色資料獨立, 保留其他角色內容.">角色資料獨立, 保留其他角色內容.</span></p></div><div><span>03</span><strong><span data-i18n="單一存檔匯出">單一存檔匯出</span></strong><p><span data-i18n="直接下載數字.hps, 依說明放入遊戲.">直接下載數字.hps, 依說明放入遊戲.</span></p></div></div>
+      <p class="small-note"><span data-i18n="請先退出遊戲. 已保存的冒險進度會原樣保留.">請先退出遊戲. 已保存的冒險進度會原樣保留.</span></p>
     </section>
     <main id="workspace" hidden>
       <section class="filebar"><div><span class="status-dot"></span><strong id="filename"></strong><span id="file-meta" class="muted"></span></div><span id="checksum" class="badge"></span></section>
       <div class="workspace-grid">
-        <aside class="sidebar"><p class="eyebrow">SAVE CONTENTS</p><h2>城鎮與角色</h2><nav id="sections" aria-label="存檔區塊"></nav><div class="sidebar-footer"><span class="live-dot"></span>本機離線處理<br><span class="muted">127.0.0.1 / Java backend</span></div></aside>
+        <aside class="sidebar"><p class="eyebrow">SAVE CONTENTS</p><h2><span data-i18n="城鎮與角色">城鎮與角色</span></h2><nav id="sections" aria-label="存檔區塊" data-i18n-aria-label="存檔區塊"></nav><div class="sidebar-footer"><span class="live-dot"></span><span data-i18n="本機離線處理">本機離線處理</span><br><span class="muted">127.0.0.1 / Java backend</span></div></aside>
         <section class="editor-panel">
-          <div class="panel-heading"><div><p id="section-type" class="eyebrow gold"></p><h2 id="section-title"></h2><p id="section-detail" class="muted"></p></div><button id="changes-btn" class="button">修改清單 <span id="changes-count" class="count">0</span></button></div>
-          <div class="tabs" role="tablist" aria-label="編輯分類"><button id="tab-basic" role="tab" aria-selected="true" class="active" data-tab="basic">基本數值</button><button id="tab-attributes" role="tab" aria-selected="false" data-tab="attributes">屬性與藥劑</button><button id="tab-advanced" role="tab" aria-selected="false" data-tab="advanced">欄位瀏覽</button></div>
+          <div class="panel-heading"><div><p id="section-type" class="eyebrow gold"></p><h2 id="section-title"></h2><p id="section-detail" class="muted"></p></div><button id="changes-btn" class="button"><span data-i18n="修改清單">修改清單</span> <span id="changes-count" class="count">0</span></button></div>
+          <div class="tabs" role="tablist" aria-label="編輯分類" data-i18n-aria-label="編輯分類"><button id="tab-basic" role="tab" aria-selected="true" class="active" data-tab="basic"><span data-i18n="基本數值">基本數值</span></button><button id="tab-attributes" role="tab" aria-selected="false" data-tab="attributes"><span data-i18n="屬性與藥劑">屬性與藥劑</span></button><button id="tab-advanced" role="tab" aria-selected="false" data-tab="advanced"><span data-i18n="欄位瀏覽">欄位瀏覽</span></button></div>
           <section id="basic" class="tab-panel" role="tabpanel" aria-labelledby="tab-basic"></section>
           <section id="attributes" class="tab-panel" role="tabpanel" aria-labelledby="tab-attributes" hidden></section>
-          <section id="advanced" class="tab-panel" role="tabpanel" aria-labelledby="tab-advanced" hidden><div class="browse-top"><div><h3>存檔欄位</h3><p class="muted">依結構解析欄位, 無須輸入十六進位地址.</p></div><label class="search-label"><span class="sr-only">搜尋欄位或數值</span><input id="search" type="search" placeholder="搜尋欄位或數值..."></label></div><div class="table-wrap"><table><thead><tr><th>欄位路徑</th><th>型別</th><th>目前值</th><th><span class="sr-only">操作</span></th></tr></thead><tbody id="field-rows"></tbody></table></div><p id="field-count" class="muted small-note"></p></section>
-          <footer class="editor-footer"><span id="draft-status" aria-live="polite">尚無修改</span><button id="apply-btn" class="button" disabled>套用表單修改</button></footer>
+          <section id="advanced" class="tab-panel" role="tabpanel" aria-labelledby="tab-advanced" hidden><div class="browse-top"><div><h3><span data-i18n="存檔欄位">存檔欄位</span></h3><p class="muted"><span data-i18n="依結構解析欄位, 無須輸入十六進位地址.">依結構解析欄位, 無須輸入十六進位地址.</span></p></div><label class="search-label"><span class="sr-only"><span data-i18n="搜尋欄位或數值">搜尋欄位或數值</span></span><input id="search" type="search" placeholder="搜尋欄位或數值..." data-i18n-placeholder="搜尋欄位或數值..."></label></div><div class="table-wrap"><table><thead><tr><th><span data-i18n="欄位路徑">欄位路徑</span></th><th><span data-i18n="型別">型別</span></th><th><span data-i18n="目前值">目前值</span></th><th><span class="sr-only"><span data-i18n="操作">操作</span></span></th></tr></thead><tbody id="field-rows"></tbody></table></div><p id="field-count" class="muted small-note"></p></section>
+          <footer class="editor-footer"><span id="draft-status" aria-live="polite"><span data-i18n="尚無修改">尚無修改</span></span><button id="apply-btn" class="button" disabled><span data-i18n="套用表單修改">套用表單修改</span></button></footer>
         </section>
       </div>
     </main>
     <section id="install-help" class="install-help" hidden></section>
-    <footer class="app-footer"><span>H2SV v2 / v3 / v4 <span class="divider">/</span> JAVA + HTML</span><span>匯出單一 .hps / 原始檔案保留</span></footer>
+    <footer class="app-footer"><span>H2SV v2 / v3 / v4 <span class="divider">/</span> JAVA + HTML</span><span><span data-i18n="匯出單一 .hps / 原始檔案保留">匯出單一 .hps / 原始檔案保留</span></span></footer>
   </div>
-  <dialog id="edit-dialog"><form id="edit-form"><p class="eyebrow gold">EDIT VALUE</p><h2>編輯欄位</h2><p id="edit-path" class="mono"></p><p id="edit-kind" class="muted"></p><label class="field-label" for="edit-value">新數值</label><input id="edit-value" required><p class="small-note muted">變更先留在表單中, 匯出時會統一驗證並套用.</p><div class="dialog-actions"><button type="button" id="cancel-edit" class="button">取消</button><button type="submit" class="button primary">保留修改</button></div></form></dialog>
-  <dialog id="changes-dialog" class="wide-dialog"><div class="dialog-title"><div><p class="eyebrow gold">CHANGE REVIEW</p><h2>修改清單</h2></div><button id="close-changes" class="button">關閉</button></div><p class="muted">每一列都能還原. 未修改的內容與未知資料會保留.</p><div class="table-wrap"><table><thead><tr><th>區塊 / 欄位</th><th>原值</th><th>新值</th><th></th></tr></thead><tbody id="change-rows"></tbody></table></div><div class="dialog-actions"><button id="reset-btn" class="button">還原全部修改</button></div></dialog>
+  <dialog id="edit-dialog"><form id="edit-form"><p class="eyebrow gold">EDIT VALUE</p><h2><span data-i18n="編輯欄位">編輯欄位</span></h2><p id="edit-path" class="mono"></p><p id="edit-kind" class="muted"></p><label class="field-label" for="edit-value"><span data-i18n="新數值">新數值</span></label><input id="edit-value" required><p class="small-note muted"><span data-i18n="變更先留在表單中, 匯出時會統一驗證並套用.">變更先留在表單中, 匯出時會統一驗證並套用.</span></p><div class="dialog-actions"><button type="button" id="cancel-edit" class="button"><span data-i18n="取消">取消</span></button><button type="submit" class="button primary"><span data-i18n="保留修改">保留修改</span></button></div></form></dialog>
+  <dialog id="changes-dialog" class="wide-dialog"><div class="dialog-title"><div><p class="eyebrow gold">CHANGE REVIEW</p><h2><span data-i18n="修改清單">修改清單</span></h2></div><button id="close-changes" class="button"><span data-i18n="關閉">關閉</span></button></div><p class="muted"><span data-i18n="每一列都能還原. 未修改的內容與未知資料會保留.">每一列都能還原. 未修改的內容與未知資料會保留.</span></p><div class="table-wrap"><table><thead><tr><th><span data-i18n="區塊 / 欄位">區塊 / 欄位</span></th><th><span data-i18n="原值">原值</span></th><th><span data-i18n="新值">新值</span></th><th></th></tr></thead><tbody id="change-rows"></tbody></table></div><div class="dialog-actions"><button id="reset-btn" class="button"><span data-i18n="還原全部修改">還原全部修改</span></button></div></dialog>
 </body>
 </html>

@@ -3,6 +3,7 @@ package app.hoh2.web;
 import app.hoh2.format.*;
 import app.hoh2.service.EditorService;
 import app.hoh2.service.SaveCatalog;
+import app.hoh2.service.LanguagePreferences;
 import com.google.gson.*;
 import com.sun.net.httpserver.*;
 import java.io.*;
@@ -17,14 +18,19 @@ public final class EditorServer implements AutoCloseable {
     private final ExecutorService executor=Executors.newFixedThreadPool(3);
     private final EditorService service;
     private final SaveCatalog catalog;
+    private final LanguagePreferences preferences;
     private final Gson gson=new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create();
     private final String token,origin;
     public EditorServer(EditorService service) throws IOException {
         this(service,SaveCatalog.empty());
     }
     public EditorServer(EditorService service,SaveCatalog catalog) throws IOException {
+        this(service,catalog,LanguagePreferences.discover(new String[0]));
+    }
+    public EditorServer(EditorService service,SaveCatalog catalog,LanguagePreferences preferences) throws IOException {
         this.service=service;
         this.catalog=catalog;
+        this.preferences=preferences;
         server=HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"),0),0);
         byte[] secret=new byte[32]; new SecureRandom().nextBytes(secret); token=HexFormat.of().formatHex(secret);
         origin="http://127.0.0.1:"+server.getAddress().getPort();
@@ -51,7 +57,7 @@ public final class EditorServer implements AutoCloseable {
                 api(request,path); return;
             }
             if(!request.getRequestMethod().equals("GET")) { respond(request,405,"text/plain",new byte[0]); return; }
-            String resource=switch(path) {case "/" -> "index.html"; case "/app.js" -> "app.js"; case "/style.css" -> "style.css"; default -> null;};
+            String resource=switch(path) {case "/" -> "index.html"; case "/app.js" -> "app.js"; case "/i18n.js" -> "i18n.js"; case "/style.css" -> "style.css"; default -> null;};
             if(resource==null) { respond(request,404,"text/plain",new byte[0]); return; }
             try(InputStream input=getClass().getResourceAsStream("/web/"+resource)) {
                 if(input==null) throw new IllegalStateException("缺少 UI 資源.");
@@ -67,6 +73,7 @@ public final class EditorServer implements AutoCloseable {
     }
     private void api(HttpExchange r,String path) throws IOException {
         if(path.equals("/api/state") && r.getRequestMethod().equals("GET")) { json(r,200,service.state()); return; }
+        if(path.equals("/api/preferences") && r.getRequestMethod().equals("GET")) { json(r,200,Map.of("language",preferences.language())); return; }
         if(path.equals("/api/catalog") && r.getRequestMethod().equals("GET")) { json(r,200,catalog.scan()); return; }
         if(!r.getRequestMethod().equals("POST")) { json(r,405,Map.of("error","不支援此操作.")); return; }
         if(path.equals("/api/open")) {
@@ -78,6 +85,10 @@ public final class EditorServer implements AutoCloseable {
         if(data==null || !data.has("revision")) throw new IllegalArgumentException("缺少資料版本.");
         long revision=data.get("revision").getAsLong();
         switch(path) {
+            case "/api/language" -> {
+                if(!data.has("language"))throw new IllegalArgumentException("Missing interface language.");
+                json(r,200,preferences.save(data.get("language").getAsString()));
+            }
             case "/api/open-profile" -> {
                 if(!data.has("id"))throw new IllegalArgumentException("缺少存檔選擇.");
                 synchronized(service) {

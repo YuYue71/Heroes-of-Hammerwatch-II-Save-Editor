@@ -1,5 +1,15 @@
 # 驗證紀錄 / Validation
 
+## v0.4.0 interface language
+
+Recorded on 2026-12-08, Asia/Taipei.
+
+- JavaScript syntax checks passed for app.js and i18n.js.
+- Nine Java preference checks passed, including fresh-instance restoration, invalid values, malformed files, and reporting failed persistence while retaining the current session language.
+- Browser checks passed for Chinese/English navigation, resource and character fields, attribute summaries, field search, change review, and shutdown messages.
+- Switching preserved the active character, selected tab, search query, and a pending character-name edit containing both Chinese and English. Save-provided text remained unchanged.
+- Browser console error checks and the inspected desktop layout showed no error or horizontal overflow.
+
 ## v0.3.0 application checks
 
 Recorded on 2026-12-08, Asia/Taipei.
@@ -22,3 +32,7 @@ Test saves, account identifiers, machine-specific paths, and test exports are ex
 The source package was built offline with the included build.ps1 and package-windows.ps1 using Eclipse Temurin 17.0.20.1+1. The resulting Windows x64 app-image passed 21 API checks covering real local and Steam save copies, authenticated discovery, edits, direct HPS export, source preservation, and shutdown. Only task-generated build outputs were then removed from the source folder.
 
 Both release ZIP files were checked for archive integrity and required files. No player saves or game assets are included.
+
+## v0.4.0 packaged verification
+
+The Windows portable build restored English from the previous process after restarting on a different localhost port. Switching back to Chinese succeeded. Eleven authenticated preference API checks and the existing 21 local/Steam save API checks passed using the bundled runtime. Eight Node localization checks passed, including parameter values containing Chinese and template-like text. No user save files or real user preference files were modified by these checks.
