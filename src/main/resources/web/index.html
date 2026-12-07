@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HoH II | 存檔工坊</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">H<span>II</span></span><div><p class="eyebrow">HEROES OF HAMMERWATCH II</p><h1>存檔工坊 <span class="version">0.3.0 / JAVA</span></h1></div></div>
+      <div class="toolbar"><button id="scan-btn" class="button">重新掃描存檔</button><button id="open-btn" class="button">手動載入</button><button id="export-btn" class="button primary" disabled>匯出 .hps</button><button id="shutdown-btn" class="button subtle">結束工具</button></div>
+    </header>
+    <input type="file" id="file-input" accept=".hps" hidden>
+    <div id="alert" class="alert" role="alert" hidden></div>
+    <details id="catalog-panel" class="catalog-panel" open><summary>自動找到的存檔</summary><p id="catalog-status" class="muted" aria-live="polite">正在掃描存檔...</p><p class="small-note">本機與 Steam Cloud 分開列出. 僅掃描數字.hps 與數字_備份編號.hps, 不將 .bak 混入日常輪替檔. 複製檔案可能影響修改時間, 請核對來源.</p><div id="save-list" class="save-list"></div></details>
+    <section id="empty" class="empty-state">
+      <p class="eyebrow gold">LOCAL SAVE EDITOR</p><h2>讓原始資料, 變成看得懂的數值.</h2>
+      <p class="intro">載入一份 .hps 存檔, 選擇角色, 修改數值.<br>Java 在本機解析與驗證, HTML 介面呈現修改結果.</p>
+      <button id="drop-zone" class="drop-zone"><span class="file-icon" aria-hidden="true">.hps</span><strong>選取或拖曳存檔到這裡</strong><span>支援已驗證的 H2SV v2 / v3 / v4 格式</span></button>
+      <div class="promises"><div><span>01</span><strong>原檔保留</strong><p>只讀入記憶體, 匯出使用新檔案.</p></div><div><span>02</span><strong>逐一編輯角色</strong><p>角色資料獨立, 保留其他角色內容.</p></div><div><span>03</span><strong>單一存檔匯出</strong><p>直接下載數字.hps, 依說明放入遊戲.</p></div></div>
+      <p class="small-note">請先退出遊戲. 已保存的冒險進度會原樣保留.</p>
+    </section>
+    <main id="workspace" hidden>
+      <section class="filebar"><div><span class="status-dot"></span><strong id="filename"></strong><span id="file-meta" class="muted"></span></div><span id="checksum" class="badge"></span></section>
+      <div class="workspace-grid">
+        <aside class="sidebar"><p class="eyebrow">SAVE CONTENTS</p><h2>城鎮與角色</h2><nav id="sections" aria-label="存檔區塊"></nav><div class="sidebar-footer"><span class="live-dot"></span>本機離線處理<br><span class="muted">127.0.0.1 / Java backend</span></div></aside>
+        <section class="editor-panel">
+          <div class="panel-heading"><div><p id="section-type" class="eyebrow gold"></p><h2 id="section-title"></h2><p id="section-detail" class="muted"></p></div><button id="changes-btn" class="button">修改清單 <span id="changes-count" class="count">0</span></button></div>
+          <div class="tabs" role="tablist" aria-label="編輯分類"><button id="tab-basic" role="tab" aria-selected="true" class="active" data-tab="basic">基本數值</button><button id="tab-attributes" role="tab" aria-selected="false" data-tab="attributes">屬性與藥劑</button><button id="tab-advanced" role="tab" aria-selected="false" data-tab="advanced">欄位瀏覽</button></div>
+          <section id="basic" class="tab-panel" role="tabpanel" aria-labelledby="tab-basic"></section>
+          <section id="attributes" class="tab-panel" role="tabpanel" aria-labelledby="tab-attributes" hidden></section>
+          <section id="advanced" class="tab-panel" role="tabpanel" aria-labelledby="tab-advanced" hidden><div class="browse-top"><div><h3>存檔欄位</h3><p class="muted">依結構解析欄位, 無須輸入十六進位地址.</p></div><label class="search-label"><span class="sr-only">搜尋欄位或數值</span><input id="search" type="search" placeholder="搜尋欄位或數值..."></label></div><div class="table-wrap"><table><thead><tr><th>欄位路徑</th><th>型別</th><th>目前值</th><th><span class="sr-only">操作</span></th></tr></thead><tbody id="field-rows"></tbody></table></div><p id="field-count" class="muted small-note"></p></section>
+          <footer class="editor-footer"><span id="draft-status" aria-live="polite">尚無修改</span><button id="apply-btn" class="button" disabled>套用表單修改</button></footer>
+        </section>
+      </div>
+    </main>
+    <section id="install-help" class="install-help" hidden></section>
+    <footer class="app-footer"><span>H2SV v2 / v3 / v4 <span class="divider">/</span> JAVA + HTML</span><span>匯出單一 .hps / 原始檔案保留</span></footer>
+  </div>
+  <dialog id="edit-dialog"><form id="edit-form"><p class="eyebrow gold">EDIT VALUE</p><h2>編輯欄位</h2><p id="edit-path" class="mono"></p><p id="edit-kind" class="muted"></p><label class="field-label" for="edit-value">新數值</label><input id="edit-value" required><p class="small-note muted">變更先留在表單中, 匯出時會統一驗證並套用.</p><div class="dialog-actions"><button type="button" id="cancel-edit" class="button">取消</button><button type="submit" class="button primary">保留修改</button></div></form></dialog>
+  <dialog id="changes-dialog" class="wide-dialog"><div class="dialog-title"><div><p class="eyebrow gold">CHANGE REVIEW</p><h2>修改清單</h2></div><button id="close-changes" class="button">關閉</button></div><p class="muted">每一列都能還原. 未修改的內容與未知資料會保留.</p><div class="table-wrap"><table><thead><tr><th>區塊 / 欄位</th><th>原值</th><th>新值</th><th></th></tr></thead><tbody id="change-rows"></tbody></table></div><div class="dialog-actions"><button id="reset-btn" class="button">還原全部修改</button></div></dialog>
+</body>
+</html>
