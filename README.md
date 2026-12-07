@@ -2,9 +2,6 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![UI](https://img.shields.io/static/v1?label=UI&message=HTML%20%2F%20CSS%20%2F%20JavaScript&color=blue)
-![H2SV v2](https://img.shields.io/static/v1?label=H2SV&message=v2%20tested&color=brightgreen)
-![H2SV v3](https://img.shields.io/static/v1?label=H2SV&message=v3%20tested&color=brightgreen)
-![H2SV v4](https://img.shields.io/static/v1?label=H2SV&message=v4%20tested&color=brightgreen)
 
 [中文](#中文) | [English](#english)
 
