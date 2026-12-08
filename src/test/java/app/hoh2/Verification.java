@@ -46,7 +46,7 @@ public final class Verification {
                 SaveBlock a=save.block(i),b=reread.block(i);
                 Set<List<String>> editedPaths=new HashSet<>(); a.changes().forEach(c->editedPaths.add(c.path()));
                 for(SaveBlock.Leaf leaf:a.leaves()) if(!editedPaths.contains(leaf.path())) {
-                    ValueNode first=leaf.node(),second=b.root().at(leaf.path());
+                    ValueNode first=new SValueCodec().decode(a.originalRaw()).at(leaf.path()),second=b.root().at(leaf.path());
                     byte[] rawA=a.originalRaw(),rawB=b.originalRaw();
                     check(Arrays.equals(Arrays.copyOfRange(rawA,first.start(),first.end()),Arrays.copyOfRange(rawB,second.start(),second.end())),"Unedited leaf bytes");
                 }

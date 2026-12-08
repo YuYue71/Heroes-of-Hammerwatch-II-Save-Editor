@@ -11,6 +11,7 @@ public final class EditorService {
     public record Edit(int block,List<String> path,String value) {}
     private final HpsSaveCodec codec;
     private final LocalGameRules rules;
+    private final ProgressionEditor progression=new ProgressionEditor();
     private SaveDocument document;
     private long revision;
     private Map<String,String> source=Map.of("kind","manual","label","手動載入","directory","");
@@ -58,7 +59,13 @@ public final class EditorService {
             s.put("attributePoints",new AttributePointSummary(rules).summarize(hero.data(),document.town()));
             sections.add(s);
         }
-        result.put("sections",sections); result.put("changeList",changeList()); return result;
+        result.put("sections",sections); result.put("changeList",changeList());
+        result.put("destinations",progression.destinations(document));
+        Set<String> masteryIds=new LinkedHashSet<>();
+        MasteryCatalog.entries().forEach(e->masteryIds.add(e.get("id")));
+        result.put("masteryCatalog",MasteryCatalog.entries());
+        for(Hero hero:document.heroes())if(hero.id()!=0)for(var m:progression.masteries(hero.data()))masteryIds.add((String)m.get("id"));
+        result.put("masteryIds",masteryIds);return result;
     }
     private Map<String,Object> section(int index,String name,String cls,long id,SaveBlock block) {
         boolean readOnly=index>0 && id==0;
@@ -71,7 +78,24 @@ public final class EditorService {
         }
         Map<String,Object> result=new LinkedHashMap<>(); result.put("index",index); result.put("name",name);
         result.put("classId",cls); result.put("id",Long.toUnsignedString(id)); result.put("fields",fields);
-        result.put("readOnly",readOnly); return result;
+        result.put("readOnly",readOnly);
+        result.put("items",readOnly?List.of():progression.items(document,index));
+        result.put("masteries",readOnly?List.of():progression.masteries(block));
+        result.put("donations",index==0?progression.donations(block):List.of());
+        Set<List<String>> protectedPaths=new HashSet<>();
+        for(var item:progression.items(document,index)) {
+            @SuppressWarnings("unchecked") List<String> path=(List<String>)item.get("path");
+            ValueNode node=block.root().at(path);
+            for(int i=0;i<node.elements().size();i++)if(i!=0&&i!=3&&i!=4) {
+                List<String> p=new ArrayList<>(path);p.add(""+i);protectedPaths.add(p);
+            }
+        }
+        for(var m:progression.masteries(block)) {
+            @SuppressWarnings("unchecked") List<String> path=(List<String>)m.get("path");int offset=Integer.parseInt(path.get(1))-1;
+            protectedPaths.add(List.of("weapon-masteries",""+offset));protectedPaths.add(List.of("weapon-masteries",""+(offset+2)));
+        }
+        for(var f:fields)if(protectedPaths.contains(f.get("path")))f.put("editable",false);
+        return result;
     }
     private String scalar(SaveBlock b,String key,String fallback) {
         if(!b.root().members().containsKey(key)) return fallback;
@@ -87,9 +111,19 @@ public final class EditorService {
             if(edit.block()>0 && document.heroes().get(edit.block()-1).id()==0)
                 throw new IllegalArgumentException("預設角色資料不開放修改.");
             ValueNode node=document.block(edit.block()).root().at(edit.path()); node.encode(node.parseInput(edit.value()));
+            progression.validate(document,edit);
         }
         for(Edit edit:edits) document.block(edit.block()).set(edit.path(),edit.value());
         revision++; return state();
+    }
+    public synchronized Map<String,Object> copyItem(long expectedRevision,ProgressionEditor.ItemRef source,ProgressionEditor.Destination target,int level,int upgrade) {
+        return copyItem(expectedRevision,source,target,level,upgrade,null);
+    }
+    public synchronized Map<String,Object> copyItem(long expectedRevision,ProgressionEditor.ItemRef source,ProgressionEditor.Destination target,int level,int upgrade,Integer quality) {
+        checkEditable(expectedRevision);progression.copy(document,source,target,level,upgrade,quality);revision++;return state();
+    }
+    public synchronized Map<String,Object> allocateMastery(long expectedRevision,int block,String id,int level) {
+        checkEditable(expectedRevision);progression.allocateMastery(document,block,id,level);revision++;return state();
     }
     public synchronized Map<String,Object> revert(long expectedRevision,int block,List<String> path) {
         checkEditable(expectedRevision); document.block(block).revert(path); revision++; return state();

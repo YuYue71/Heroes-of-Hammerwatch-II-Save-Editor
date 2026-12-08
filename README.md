@@ -1,7 +1,10 @@
-![Version](https://img.shields.io/badge/version-0.4.0-blue)
+![Version](https://img.shields.io/badge/version-0.5.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![UI](https://img.shields.io/static/v1?label=UI&message=HTML%20%2F%20CSS%20%2F%20JavaScript&color=blue)
+![H2SV v2](https://img.shields.io/static/v1?label=H2SV&message=v2%20tested&color=brightgreen)
+![H2SV v3](https://img.shields.io/static/v1?label=H2SV&message=v3%20tested&color=brightgreen)
+![H2SV v4](https://img.shields.io/static/v1?label=H2SV&message=v4%20tested&color=brightgreen)
 
 [中文](#中文) | [English](#english)
 
@@ -23,6 +26,9 @@ Heroes of Hammerwatch II 存檔工坊是以 Java 與 HTML 開發的本機存檔�
 - **存檔管理**: 自動辨識本機與 Steam Cloud 本機副本, 按來源與編號分組, 選取最後修改時間最新的存檔
 - **城鎮與角色編輯**: 修改城鎮 NG+, 七種資源, 角色名稱, 等級, 經驗值與其他現有欄位
 - **屬性點數分析**: 區分手動投入, 藥劑加成與額外來源, 結合本機遊戲規則計算成就獎勵與剩餘可分配點數
+- **專精等級分配**: 識別全部 11 種武器專精, 直接分配到角色並編輯等級. 其他已保存的未知專精保留原始 ID
+- **背包與倉庫裝備**: 從此存檔任一背包, 已裝備欄位或倉庫複製有效裝備, 新增到所選背包或既有倉庫分頁. 可修改裝備等級, 強化等級與普通/優良/稀有/史詩品質, 保留配色與詞綴
+- **教堂捐贈餘額**: 修改可辨識的七種共用捐贈資源餘額, 不扣除背包資源
 - **雙語操作與變更管理**: 即時切換中文或英文, 搜尋欄位與數值, 檢視修改差異並還原變更
 - **資料保留**: 保留未修改的區塊與已保存的冒險資料, 初始角色記錄與校驗不符的存檔維持唯讀
 - **驗證匯出**: 產生數字檔名的 `.hps`, 重新解析並驗證資料與校驗碼, 保留來源檔案
@@ -31,8 +37,8 @@ Heroes of Hammerwatch II 存檔工坊是以 Java 與 HTML 開發的本機存檔�
 
 適用 Windows 64 位元電腦. 已附 Java 執行環境, 不需要另外安裝 Java
 
-1. 打開此專案的 GitHub **Releases** 頁面, 找到 v0.4.0
-2. 在 **Assets** 下載 `HoH2SaveEditor-v0.4.0-windows-x64.zip`. 一般使用者選這個檔案即可
+1. 前往 [Releases](https://github.com/YuYue71/Heroes-of-Hammerwatch-II-Save-Editor/releases), 取得對應版本的 Windows x64 ZIP. v0.5.1 檔名為 `HoH2SaveEditor-v0.5.1-windows-x64.zip`
+2. 一般使用者選 Windows x64 可攜版, 不需要下載原始碼包
 3. 在下載的 ZIP 上按右鍵, 選擇 **全部解壓縮**
 4. 打開解壓後的 `HoH2SaveEditor` 資料夾, 連按兩下 `HoH2SaveEditor.exe`
 5. 編輯畫面會自動在瀏覽器開啟. 這是電腦上的本機介面, 不會上傳你的存檔
@@ -51,7 +57,7 @@ java -jar .\HoH2SaveEditor.jar
 
 保留 JAR 旁的 `lib/`. 也可透過 `pom.xml` 載入 Maven/IDE; Maven plugins 與相依元件需先取得
 
-建立 Windows 可攜版時, 使用 Eclipse Temurin JDK 17 執行 `package-windows.ps1`, 輸出位於 `dist/v0.4.0/HoH2SaveEditor/`. 發布時封裝完整資料夾. 原始碼包不含 Java 執行環境
+建立 Windows 可攜版時, 使用 Eclipse Temurin JDK 17 執行 `package-windows.ps1`, 輸出位於 `dist/v0.5.1/HoH2SaveEditor/`. 發布時封裝完整資料夾. 原始碼包不含 Java 執行環境
 
 </details>
 
@@ -72,6 +78,14 @@ java -jar .\HoH2SaveEditor.jar
 左側選擇 **城鎮與資源** 或要編輯的角色, 在對應欄位輸入數值. 角色清單中的職業與專精會依所選語言顯示, 玩家原本設定的名字會保留
 
 按 **修改清單** 檢查原值與新值. 若改錯, 可以還原單一項目或全部修改. 輸入的變更會先保留在修改器內, 原始存檔不會被覆寫
+
+**武器專精** 可選擇全部 11 種已識別武器專精, 為角色新增分配或修改等級. 等級範圍為 0-2147483647 (INT32). 其他未知專精保留 ID. 專精與技能共用點數, 工具不自動計算最終剩餘技能點或增加額外技能點來源
+
+**武器與裝備** 可調整等級與強化, 並從既有物品複製一件到選定容器. 裝備等級為 1-2147483647, 強化 (額外等級) 為 0-2147483647, 上限只依 INT32 型別. 可選普通, 優良, 稀有或史詩品質, 也可在複製新增時指定品質. 品質修改不會自動新增或重骰詞綴. 本機遊戲腳本對超過 50 的強化另有處理, 大數值可能被修正或溢位, 不代表遊戲能正常套用. 保留範本的物品 ID, 配色與詞綴, 不提供任意物品目錄, 詞綴生成, 刪除或替換穿戴槽. 無法辨識的物品不列入此功能
+
+城鎮下的 **教堂捐贈** 可設定七種已存在的捐贈資源餘額, 供復活與捐贈稱號使用. 不從背包扣款, 也不代表歷史捐贈總量
+
+新增裝備以目的地容器記錄一筆修改. 還原該筆時, 該容器的新增與後續編輯會一起還原. 其他容器與獨立欄位可分別還原
 
 #### 3. 下載修改後的存檔
 
@@ -98,7 +112,7 @@ java -jar .\HoH2SaveEditor.jar
 
 - **最新版本依檔案修改時間判定**. 複製檔案或電腦時間差異可能影響排序, 請核對畫面上的來源與時間. 若最新檔案無法解析, 工具不會自動換成舊檔
 - **手動投入點數不等於遊戲面板的最終屬性**. 面板還包含職業, 升級, 藥劑, 裝備與增益. 找不到本機成就規則時, 介面會註明尚未計入成就獎勵
-- 等級與經驗值需分別修改. 本版不提供新增/刪除角色, 裝備生成, DLC 解鎖或存檔版本轉換
+- 等級與經驗值需分別修改. 本版不提供新增/刪除角色, 任意裝備與詞綴生成, DLC 解鎖或存檔版本轉換
 - 已驗證存檔解析, 資料保留與匯出. **尚未完成輸出存檔的遊戲內載入與 Steam Cloud 重新同步驗證.** 詳見 [驗證紀錄](docs/VALIDATION.md)
 
 <details>
@@ -137,6 +151,9 @@ Save parsing and editing take place on the user's computer. This unofficial proj
 - **Save discovery**: Identify local saves and local Steam Cloud copies, group them by source and profile number, and select the most recently modified file
 - **Town and character editing**: Edit town NG+, seven resources, character names, levels, experience, and other existing fields
 - **Attribute analysis**: Separate allocated points, elixir bonuses, and extra sources; use installed game rules to calculate accomplishment rewards and remaining points
+- **Mastery allocation**: Identify all 11 weapon masteries and allocate them to characters. Other saved unknown masteries retain raw IDs
+- **Backpack and stash equipment**: Copy recognized items from any saved backpack, equipped slot or stash into a backpack or existing stash tab. Edit item levels, upgrade levels and Common/Uncommon/Rare/Epic quality, retaining colors and modifiers
+- **Chapel balances**: Edit the seven recognized shared donated resource balances without deducting backpack materials
 - **Bilingual editing and change review**: Switch between Chinese and English, search fields and values, review edits, and revert changes
 - **Data preservation**: Retain unedited blocks and saved adventure data; keep initial character records and checksum-invalid saves read-only
 - **Verified export**: Generate a numerically named `.hps`, reparse and verify its data and checksum, and retain the source file
@@ -145,8 +162,8 @@ Save parsing and editing take place on the user's computer. This unofficial proj
 
 Requires 64-bit Windows. Java is included; no separate Java installation is needed
 
-1. Open this project's GitHub **Releases** page and find v0.4.0
-2. Under **Assets**, download `HoH2SaveEditor-v0.4.0-windows-x64.zip`. This is the package for regular users
+1. Visit [Releases](https://github.com/YuYue71/Heroes-of-Hammerwatch-II-Save-Editor/releases) and get the Windows x64 ZIP for the desired published version. The v0.5.1 asset is named `HoH2SaveEditor-v0.5.1-windows-x64.zip`
+2. Regular users should choose the Windows x64 portable archive rather than the source archive
 3. Right-click the downloaded ZIP and select **Extract All**
 4. Open the extracted `HoH2SaveEditor` folder and double-click `HoH2SaveEditor.exe`
 5. The editor opens in your browser. It runs on your computer and does not upload saves
@@ -165,7 +182,7 @@ java -jar .\HoH2SaveEditor.jar
 
 Keep `lib/` beside the JAR. The included `pom.xml` supports Maven/IDE use; obtain Maven plugins and dependencies beforehand
 
-For a Windows portable build, run `package-windows.ps1` with Eclipse Temurin JDK 17. Archive its complete output folder, `dist/v0.4.0/HoH2SaveEditor/`. The source archive does not include a Java runtime
+For a Windows portable build, run `package-windows.ps1` with Eclipse Temurin JDK 17. Archive its complete output folder, `dist/v0.5.1/HoH2SaveEditor/`. The source archive does not include a Java runtime
 
 </details>
 
@@ -184,6 +201,14 @@ If your save is missing, select **Open file** (manual load) and choose a `.hps` 
 #### 2. Edit values
 
 Select **Town and resources** (town and resources) or a character on the left, then enter values in the appropriate fields. Class and specialization labels follow your selected language; player-defined character names remain unchanged
+
+Use **Weapon mastery** to allocate any of the 11 identified weapon masteries or edit its level (0-2147483647, INT32). Other saved unknown masteries retain raw IDs. Masteries share skill points with other skills; the editor does not calculate the final remaining pool or change bonus skill sources automatically
+
+Use **Weapons and equipment** to edit item and upgrade levels. Select a template from any character or stash, choose a destination in the selected section, and add one copy. Item levels use 1-2147483647 and upgrade/additional levels use 0-2147483647, bounded only by INT32. Change Common, Uncommon, Rare or Epic quality on an existing or copied item. Quality changes do not add or reroll modifiers. The installed game script handles upgrades above 50 specially; large values may be adjusted or overflow in-game. Item identity, colors and modifiers remain those of the template. Unknown item shapes are omitted; there is no arbitrary item catalog, modifier generator, deletion or equipment-slot replacement
+
+Use **Chapel donations** under the town section to set donated resource balances. These balances support revival and donation-derived titles; they are not lifetime donation totals. Backpack materials are not deducted
+
+Added items are tracked as one change per destination container. Reverting that container also reverts later edits inside it. Other containers and scalar fields can be reverted separately
 
 Select **Change review** (change review) to compare original and edited values. Revert one change or all changes if needed. Edits stay in the editor until export; the source save is not overwritten
 
@@ -212,7 +237,7 @@ When finished, select **Stop editor** (stop editor), then close the browser tab
 
 - **Latest means file modification time**. Copying files or clock differences can affect ordering. Check the displayed source and time. The editor does not automatically switch to an older file if the latest cannot be parsed
 - **Allocated points are not final in-game attributes**. Class, level growth, elixirs, equipment, and buffs also contribute. The UI indicates when accomplishment rewards cannot be included because installed rules are unavailable
-- Edit level and experience separately. This version does not create/delete characters, generate equipment, unlock DLC, or convert save versions
+- Edit level and experience separately. This version does not create/delete characters, generate arbitrary equipment or modifiers, unlock DLC, or convert save versions
 - Parsing, data preservation, and export have been verified. **In-game loading and Steam Cloud resynchronization of exported saves have not been verified.** See [validation notes](docs/VALIDATION.md)
 
 <details>

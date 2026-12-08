@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.5.1
+
+- Use signed INT32 type maxima for mastery, item and upgrade levels, removing the previous editor caps.
+- Identify all eleven weapon masteries by matching the supplied full-allocation save with installed definitions and independently matching equipment hashes.
+- Allow all eleven known weapon masteries to be allocated to characters, including previously unlearned ones.
+- Add Common, Uncommon, Rare and Epic quality selection for existing and copied equipment, preserving modifiers.
+- Explain the distinction between stored type range and actual game behavior; legendary/special item conversions remain unsupported.
+
+## v0.5.0
+
+- Add mastery allocation using IDs verified in the loaded save, including cross-character allocation. Keep unconfirmed names as IDs and do not claim a complete skill point budget.
+- Add equipment views for saved backpacks, equipped slots and stash tabs. Copy valid existing equipment into backpacks or stash tabs, preserving identifiers, colors and modifiers.
+- Add item level and upgrade level editing, with a 0-50 upgrade bound.
+- Add editing of recognized shared chapel donation balances.
+- Support reversible container edits, subsequent scalar edits inside appended items, bilingual controls and source-preserving export.
+- Do not bundle game assets, private saves or a guessed item/mastery catalog.
+
 ## v0.4.0
 
 - Add an instant Traditional Chinese / English interface switch.

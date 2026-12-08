@@ -2,6 +2,7 @@ package app.hoh2.web;
 
 import app.hoh2.format.*;
 import app.hoh2.service.EditorService;
+import app.hoh2.service.ProgressionEditor;
 import app.hoh2.service.SaveCatalog;
 import app.hoh2.service.LanguagePreferences;
 import com.google.gson.*;
@@ -101,6 +102,10 @@ public final class EditorServer implements AutoCloseable {
                 EditorService.Edit[] edits=gson.fromJson(data.get("edits"),EditorService.Edit[].class);
                 json(r,200,service.apply(revision,edits==null?null:Arrays.asList(edits)));
             }
+            case "/api/copy-item" -> json(r,200,service.copyItem(revision,
+                gson.fromJson(data.get("source"),ProgressionEditor.ItemRef.class),
+                gson.fromJson(data.get("target"),ProgressionEditor.Destination.class),integer(data,"level"),integer(data,"upgrade"),data.has("quality")&&!data.get("quality").isJsonNull()?integer(data,"quality"):null));
+            case "/api/mastery" -> json(r,200,service.allocateMastery(revision,integer(data,"block"),data.get("id").getAsString(),integer(data,"level")));
             case "/api/revert" -> {
                 List<String> parts=new ArrayList<>(); for(JsonElement part:data.getAsJsonArray("path")) parts.add(part.getAsString());
                 json(r,200,service.revert(revision,data.get("block").getAsInt(),parts));
@@ -125,6 +130,11 @@ public final class EditorServer implements AutoCloseable {
     private byte[] body(HttpExchange request,int limit) throws IOException {
         byte[] result=request.getRequestBody().readNBytes(limit+1);
         if(result.length>limit) throw new IllegalArgumentException("要求內容過大."); return result;
+    }
+    private int integer(JsonObject data,String field) {
+        if(!data.has(field)||!data.get(field).isJsonPrimitive())throw new IllegalArgumentException("請輸入範圍內的整數.");
+        try {return new java.math.BigDecimal(data.get(field).getAsString()).intValueExact();}
+        catch(ArithmeticException|NumberFormatException e){throw new IllegalArgumentException("請輸入範圍內的整數.");}
     }
     private void json(HttpExchange request,int status,Object object) throws IOException {
         respond(request,status,"application/json",gson.toJson(object).getBytes(StandardCharsets.UTF_8));

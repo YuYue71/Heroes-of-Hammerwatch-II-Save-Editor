@@ -5,6 +5,12 @@ import java.util.*;
 
 public final class SValueCodec {
     private static final int MAX_NODES=300000;
+    public ValueNode decodeValue(byte[] raw) {
+        BinaryReader reader=new BinaryReader(raw);
+        ValueNode node=readNode(reader,0,new int[]{0});
+        if(reader.remaining()!=0) throw new FormatException("節點尾端資料不符.");
+        return node;
+    }
     public ValueNode decode(byte[] raw) {
         BinaryReader reader=new BinaryReader(raw);
         ValueNode node=readNode(reader,0,new int[]{0});

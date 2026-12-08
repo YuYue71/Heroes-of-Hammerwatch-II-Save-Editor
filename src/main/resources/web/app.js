@@ -14,10 +14,11 @@ function section(){return state.sections?.find(s=>s.index===current);}
 function fieldBy(path){return section()?.fields.find(f=>JSON.stringify(f.path)===JSON.stringify(path));}
 function localValue(field,block=current){return pending.get(keyFor(block,field.path))?.value??field.value;}
 function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+let featureDraft={};
 let notice='',noticeSuccess=false;
 function notify(message,success=false){notice=message;noticeSuccess=success;$('alert').textContent=message;$('alert').hidden=!message;$('alert').classList.toggle('toast-success',success);}
 function dirty(){return pending.size>0||((state.changes||0)>0&&lastExportRevision!==state.revision);}
-function setBusy(value){busy=value;$('language-btn').disabled=value||stopped;$('scan-btn').disabled=value||stopped;$('open-btn').disabled=value;$('export-btn').disabled=value||!state.loaded||!state.checksumValid;$('apply-btn').disabled=value||pending.size===0;}
+function setBusy(value){busy=value;for(const b of document.querySelectorAll('[data-feature-action]'))b.disabled=value||!state.checksumValid||section()?.readOnly; $('language-btn').disabled=value||stopped;$('scan-btn').disabled=value||stopped;$('open-btn').disabled=value;$('export-btn').disabled=value||!state.loaded||!state.checksumValid;$('apply-btn').disabled=value||pending.size===0;}
 async function request(path,options={}){
   const headers={'X-Editor-Token':token,...options.headers};
   const response=await fetch(path,{...options,headers});
@@ -79,7 +80,7 @@ function renderPanel(){
   $('section-type').textContent=current===0?'TOWN & SHARED RESOURCES':'HERO PROFILE';
   $('section-title').textContent=current===0?t('城鎮與共用資源'):`${classLabel(s.classId)} / ${s.name||t('未命名')}`;
   $('section-detail').textContent=current===0?t('設定檔: {profile} / {detail}',{profile:state.profile||t('未儲存名稱'),detail:t(state.townPresent?t('共用進度資料已存在.'):t('此檔尚未建立城鎮資料.'))}):s.readOnly?t('ID 0 / 尚未儲存可辨識的職業與名稱, 此記錄僅供檢視.'):t('角色 ID: {id} / 修改只套用到此角色.',{id:s.id});
-  renderBasic();renderAttributes();renderTable();selectTab(tab);
+  renderBasic();renderAttributes();renderMastery();renderEquipment();renderChapel();renderTable();selectTab(tab);
 }
 function makeField(label,path){
   label=t(label);
@@ -124,6 +125,99 @@ function appendRunNotice(pane){
   const run=section()?.run;
   if(run?.present)pane.append(element('p','run-notice',t('此角色有已保存的冒險進度: {scene}. 遊戲關閉後仍會保留, 不代表程式正在執行. 匯出會原樣保留這段進度, 不會清除冒險.',{scene:run.sceneName})));
 }
+function featureNote(pane,text){pane.append(element('p','section-note',t(text)));}
+function featureButton(label,action){
+  const b=element('button','button',t(label));b.type='button';b.dataset.featureAction='true';
+  b.disabled=busy||!state.checksumValid||section()?.readOnly;
+  b.addEventListener('click',()=>guarded(action));return b;
+}
+function draftInput(parent,key,label,fallback,{min=0,max=2147483647}={}){
+  const wrap=element('label','field');wrap.append(element('span','field-label',t(label)));
+  const input=element('input');input.type='number';input.min=String(min);input.max=String(max);input.step='1';input.required=true;
+  input.value=featureDraft[key]??String(fallback);input.setAttribute('aria-label',t(label));
+  input.disabled=!state.checksumValid||section()?.readOnly;input.addEventListener('input',()=>featureDraft[key]=input.value);
+  wrap.append(input);parent.append(wrap);return input;
+}
+function readInteger(input){if(!input.reportValidity())throw new Error(t('請輸入範圍內的整數.'));const n=Number(input.value);if(!Number.isSafeInteger(n))throw new Error(t('請輸入範圍內的整數.'));return n;}
+function masteryLabel(id){const entry=state.masteryCatalog?.find(e=>e.id===id);return entry?t(entry.name):`ID ${id}`;}
+function makeQualityField(path){
+  const f=fieldBy(path);if(!f)return null;
+  const wrap=element('label','field');wrap.append(element('span','field-label',t('裝備品質')));
+  const select=element('select');select.setAttribute('aria-label',t('裝備品質'));
+  for(const [value,label]of [['1','普通'],['2','優良'],['4','稀有'],['8','史詩']]){const o=element('option','',t(label));o.value=value;select.append(o);}
+  select.value=localValue(f);select.disabled=!state.checksumValid||!f.editable;
+  select.classList.toggle('changed',f.changed||pending.has(keyFor(current,path)));
+  select.addEventListener('change',()=>{stage(f,select.value);select.classList.toggle('changed',f.changed||pending.has(keyFor(current,path)));});
+  wrap.append(select,element('div','field-meta',path.join(' / ')));return wrap;
+}
+function renderMastery(){
+  const pane=$('mastery');pane.replaceChildren();
+  if(current===0||section()?.readOnly){featureNote(pane,'請先從左側選擇一個角色.');return;}
+  featureNote(pane,'調整已保存的武器或法術專精等級. 專精與技能共用點數來源, 本頁不推算遊戲最終剩餘技能點.');
+  featureNote(pane,'已識別 11 種武器專精, 可為角色新增分配. 其他未知專精保留 ID. 專精等級上限為 INT32 最大值 2147483647, 等級 0 代表取消投入.');
+  const grid=element('div','fields-grid');
+  for(const m of section().masteries||[]){const f=makeField(`${masteryLabel(m.id)} / ID ${m.id}`,m.path);if(f)grid.append(f);}
+  pane.append(grid);
+  if(!(state.masteryIds||[]).length){featureNote(pane,'此存檔尚無可驗證的專精. 請先在遊戲中學習並儲存一次.');return;}
+  const form=element('div','feature-box');form.append(element('h3','',t('分配武器專精')));
+  const select=element('select');select.setAttribute('aria-label',t('專精識別碼'));
+  for(const id of state.masteryIds){const o=element('option','',`${masteryLabel(id)} / ID ${id}`);o.value=id;select.append(o);}
+  if(state.masteryIds.includes(featureDraft.masteryId))select.value=featureDraft.masteryId;
+  select.addEventListener('change',()=>featureDraft.masteryId=select.value);form.append(select);
+  const input=draftInput(form,'masteryLevel','專精目標等級',1);
+  form.append(featureButton('套用專精分配',async()=>{
+    const level=readInteger(input),id=select.value,block=current;await applyPending();
+    state=await post('/api/mastery',{revision:state.revision,block,id,level});render();notify(t('專精分配已套用至記憶體, 請匯出存檔.'),true);
+  }));pane.append(form);
+}
+function renderEquipment(){
+  const pane=$('equipment');pane.replaceChildren();
+  featureNote(pane,'裝備等級與強化等級 (額外等級) 的輸入上限為 INT32 最大值 2147483647. 新增使用既有裝備作為範本, 保留物品 ID, 配色與詞綴.');
+  featureNote(pane,'超過遊戲原生範圍的數值可能被遊戲修正或產生溢位. 品質修改不會自動新增或重骰詞綴; 傳奇與特殊物品使用其他規則, 此處提供四種一般裝備品質.');
+  const destinations=(state.destinations||[]).filter(d=>d.block===current);
+  const templates=(state.sections||[]).flatMap(s=>(s.items||[]).map(item=>({...item,block:s.index,owner:s.index===0?t('城鎮'):s.name||classLabel(s.classId)})));
+  if(destinations.length&&templates.length&&state.checksumValid&&!section()?.readOnly){
+    const form=element('div','feature-box');form.append(element('h3','',t('新增武器或裝備')));
+    featureNote(form,'從任一角色或倉庫複製一件裝備到目前選取的背包或倉庫. 來源裝備會保留.');
+    const grid=element('div','fields-grid');
+    function selectField(label,options,key){
+      const wrap=element('label','field');wrap.append(element('span','field-label',t(label)));const select=element('select');
+      select.setAttribute('aria-label',t(label));for(const [value,text]of options){const o=element('option','',text);o.value=value;select.append(o);}
+      if(options.some(o=>o[0]===featureDraft[key]))select.value=featureDraft[key];
+      select.addEventListener('change',()=>featureDraft[key]=select.value);wrap.append(select);grid.append(wrap);return select;
+    }
+    const source=selectField('裝備範本',templates.map(i=>[keyFor(i.block,i.path),`${i.owner} / ${i.container==='equipped'?t('已裝備'):i.container} / #${Number(i.path.at(-1))+1} / ID ${i.id}`]),'itemSource');
+    const target=selectField('新增目的地',destinations.map(d=>[keyFor(d.block,d.path),current===0?`${t('倉庫')} / ${d.name}`:t('角色背包')]),'itemTarget');
+    const level=draftInput(grid,'itemLevel','新增裝備等級',1,{min:1,max:2147483647});
+    const upgrade=draftInput(grid,'itemUpgrade','新增裝備強化',0,{min:0,max:2147483647});
+    const copyQuality=selectField('新增裝備品質',[['',t('沿用範本')],['1',t('普通')],['2',t('優良')],['4',t('稀有')],['8',t('史詩')]],'itemQuality');form.append(grid);
+    form.append(featureButton('複製新增一件',async()=>{
+      const [sourceBlock,sourcePath]=JSON.parse(source.value),[block,path]=JSON.parse(target.value);
+      const itemLevel=readInteger(level),itemUpgrade=readInteger(upgrade),quality=copyQuality.value?Number(copyQuality.value):null;await applyPending();
+      state=await post('/api/copy-item',{revision:state.revision,source:{block:sourceBlock,path:sourcePath},target:{block,path},level:itemLevel,upgrade:itemUpgrade,quality});
+      render();notify(t('已新增一件裝備至記憶體, 請匯出存檔.'),true);
+    }));pane.append(form);
+  }else if(!templates.length)featureNote(pane,'此存檔沒有可複製的裝備. 請先在遊戲中取得並儲存裝備.');
+  featureNote(pane,'新增裝備以容器為單位記錄修改. 還原該容器時, 其中的新增與後續編輯會一起還原.');
+  const items=section()?.items||[];pane.append(element('h3','feature-heading',t('目前裝備記錄: {count} 件',{count:items.length})));
+  const quality={1:'普通',2:'優良',4:'稀有',8:'史詩'};
+  for(const item of items){
+    const card=element('details','equipment-card');
+    card.append(element('summary','',`${item.container==='equipped'?t('已裝備'):item.container} / #${Number(item.path.at(-1))+1} / ID ${item.id} / ${t(quality[item.quality]||'未知')} / Lv.${item.level} +${item.upgrade}`));
+    const grid=element('div','fields-grid');
+    const qualityField=makeQualityField([...item.path,'0']);if(qualityField)grid.append(qualityField);
+    for(const [label,index]of [['裝備等級','3'],['強化等級','4']]){const f=makeField(label,[...item.path,index]);if(f)grid.append(f);}
+    card.append(grid,element('p','field-meta',t('保留 {count} 個詞綴及原始識別資料.',{count:item.modifierCount})));pane.append(card);
+  }
+}
+function renderChapel(){
+  const pane=$('chapel');pane.replaceChildren();
+  if(current!==0){featureNote(pane,'教堂資源由城鎮共用. 請從左側選擇城鎮.');return;}
+  featureNote(pane,'直接設定教堂復活用途的捐贈資源餘額, 不會從背包扣款. 這是可用餘額, 並非歷史總捐贈量或額外屬性點.');
+  const labels={gold:'金錢',wood:'木材',stone:'石材',iron:'鐵',crystals:'水晶',dust:'粉塵',ore:'礦石'};
+  const grid=element('div','fields-grid');for(const donation of section()?.donations||[]){const f=makeField(labels[donation.material],donation.path);if(f)grid.append(f);}
+  pane.append(grid);if(!grid.children.length)featureNote(pane,'尚無可辨識的教堂捐贈記錄. 請先在遊戲中建立城鎮進度並捐贈一次.');
+}
 function pointValues(){
   const summary=section()?.attributePoints;if(!summary?.available)return null;
   function integer(path){const f=fieldBy([path]);return BigInt((f?localValue(f):'0').trim().replaceAll(',',''));}
@@ -159,7 +253,7 @@ function renderTable(){
 }
 function selectTab(name){
   tab=name;for(const button of document.querySelectorAll('[data-tab]')){const selected=button.dataset.tab===name;button.classList.toggle('active',selected);button.setAttribute('aria-selected',String(selected));}
-  for(const name of['basic','attributes','advanced'])$(name).hidden=name!==tab;if(name==='advanced')renderTable();
+  for(const name of['basic','attributes','mastery','equipment','chapel','advanced'])$(name).hidden=name!==tab;if(name==='advanced')renderTable();
 }
 function updateStatus(){
   refreshPointSummary();
@@ -200,7 +294,7 @@ $('search').addEventListener('input',renderTable);
 $('shutdown-btn').addEventListener('click',()=>guarded(async()=>{if(dirty()&&!confirm(t('還有未匯出的修改. 確定結束工具?')))return;await post('/api/shutdown',{revision:state.revision});stopped=true;pending.clear();state={loaded:false,revision:0};render();$('shutdown-btn').disabled=true;notify(t('本機 Java 服務已結束. 可以關閉此分頁.'),true);}));
 window.addEventListener('beforeunload',event=>{if(!stopped&&dirty()){event.preventDefault();event.returnValue='';}});
 
-function acceptState(next){state=next;pending.clear();current=0;lastExportRevision=-1;tab='basic';$('search').value='';$('catalog-panel').open=false;render();}
+function acceptState(next){featureDraft={};state=next;pending.clear();current=0;lastExportRevision=-1;tab='basic';$('search').value='';$('catalog-panel').open=false;render();}
 let catalogState=null;
 async function refreshCatalog(){catalogState=await(await request('/api/catalog')).json();renderCatalog();}
 function renderCatalog(){

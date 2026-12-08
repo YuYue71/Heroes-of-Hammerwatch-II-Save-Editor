@@ -24,6 +24,7 @@ public final class PlayedSaveVerification {
                 check(Arrays.equals(codec.write(doc),original),"Identity "+path.getFileName());
                 for(Hero h:doc.heroes())if(h.id()!=0) {
                     Map<String,Object> summary=new AttributePointSummary(rules).summarize(h.data(),doc.town());
+                    if(!h.data().root().members().containsKey("class")){check(Boolean.FALSE.equals(summary.get("available")),"Uninitialized record has no point summary");continue;}
                     check(Boolean.TRUE.equals(summary.get("available")),"Attribute summary available");
                     check(Boolean.TRUE.equals(summary.get("includesAccomplishmentRewards")),"Accomplishment reward included");
                     if(h.run().present()) {
@@ -49,3 +50,4 @@ public final class PlayedSaveVerification {
         System.out.println("PASS: "+checks+" checks across "+files+" played saves, "+runs+" saved adventure segments; "+invalid+" invalid-checksum saves kept read-only");
     }
 }
+

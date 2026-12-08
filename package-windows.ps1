@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $JdkPath) { $JdkPath = Split-Path (Split-Path (Get-Command javac).Source) }
 $jdkMetadata = Get-Content -LiteralPath (Join-Path $JdkPath 'release') -Raw
 if ($jdkMetadata -notmatch 'IMPLEMENTOR="Eclipse Adoptium"' -or $jdkMetadata -notmatch 'JAVA_VERSION="17\.') { throw 'Use an Eclipse Temurin JDK 17 to match the portable runtime notices.' }
-$version = '0.4.0'
+$version = '0.5.1'
 $destination = Join-Path $PSScriptRoot "dist\v$version"
 if (Test-Path -LiteralPath $destination) { throw "Output already exists: $destination. Choose a clean output directory before packaging again." }
 $stage = Join-Path $PSScriptRoot ('.build\package-' + [guid]::NewGuid().ToString('N'))
@@ -22,5 +22,5 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'licenses') -Destination $applic
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LICENSE'), (Join-Path $PSScriptRoot 'THIRD_PARTY_NOTICES.md') -Destination $application
 Copy-Item -LiteralPath (Join-Path $JdkPath 'release') -Destination (Join-Path $application 'licenses\TEMURIN-JDK-RELEASE.txt')
 if (Test-Path -LiteralPath (Join-Path $JdkPath 'NOTICE')) { Copy-Item -LiteralPath (Join-Path $JdkPath 'NOTICE') -Destination (Join-Path $application 'runtime\NOTICE') }
-@('Heroes of Hammerwatch II Save Editor 0.4.0', '', 'Extract the entire folder before running HoH2SaveEditor.exe.', 'Keep app, runtime, licenses, LICENSE and THIRD_PARTY_NOTICES.md together.', 'Close the game before editing. Use the stop button when finished.', 'See the project README for installation and limitations.') | Set-Content -LiteralPath (Join-Path $application 'README.txt') -Encoding utf8
+@('Heroes of Hammerwatch II Save Editor 0.5.1', '', 'Extract the entire folder before running HoH2SaveEditor.exe.', 'Keep app, runtime, licenses, LICENSE and THIRD_PARTY_NOTICES.md together.', 'Close the game before editing. Use the stop button when finished.', 'See the project README for installation and limitations.') | Set-Content -LiteralPath (Join-Path $application 'README.txt') -Encoding utf8
 Write-Output "Created $application. Distribute the complete folder as a ZIP."

@@ -1,5 +1,31 @@
 # 驗證紀錄 / Validation
 
+## v0.5.1 type maxima, mastery identification and quality
+
+Recorded on 2026-12-08, Asia/Taipei.
+
+- 82 new checks passed on the supplied full-allocation rotation save. All eleven saved IDs match the named weapon definitions through an independent MurmurHash3 computation. Mastery allocation, item copies and subsequent edits retain exact INT32 maximum values through HPS export and reread. All four supported qualities roundtrip; overflowing levels, negative mastery levels and unsupported quality 16 are rejected without partial mutation. Full reset restores the source byte for byte.
+- 138 progression regression checks passed on the same save, including unrelated data, adventure preservation, container revert, donation values and stale revisions. The previous test's rejected upgrade case now uses -1 because 51 is intentionally allowed.
+- Browser interaction verified all eleven Chinese mastery names, entering and applying the INT32 maximum in mastery and copy forms, copying Epic equipment, changing an existing equipped item's quality, language switching with the quality draft retained, exact values in change review and full reset. No captured console errors or horizontal overflow were observed.
+- The base supplied save contains one mastery; the newer rotation contains all eleven. Identification does not rely on click order. Two independently identified existing equipment IDs match the same hash algorithm and seed.
+- 29 authenticated API checks passed using the packaged runtime, including exact maximum item/upgrade levels, Epic copies, type overflow and invalid quality rejection, reset and source preservation.
+- Java compilation, Windows app-image packaging, JavaScript syntax and eight localization checks passed. Edited saves were not loaded in-game; the game's handling of extreme levels remains distinct from storage correctness. Quality changes preserve modifier bytes and do not manufacture additional modifiers. Legendary and special item conversion is unsupported.
+
+
+## v0.5.0 progression editing
+
+Recorded on 2026-12-08, Asia/Taipei.
+
+- 688 progression checks passed on three supplied played-save samples. These exercise repeated appends into every recognized backpack/stash destination, edits of appended items, copying equipment while preserving identifiers/colors/modifier bytes, mastery allocation across characters, all seven recognized donation balances, rejected values, stale revisions, container undo, full reset, exported checksums, unrelated compressed blocks and adventure preservation. Counts include repeated byte-preservation checks, not 688 independent scenarios.
+- 724 existing played-save checks passed across 33 valid-checksum saves and 12 adventure segments; one checksum-invalid save remained read-only. Uninitialized records without a saved class are checked for an unavailable point summary rather than treated as complete heroes.
+- The legacy v2 sample passed 9665 checks. Unchanged-leaf comparisons use immutable source-node offsets, because edited nodes now expose effective offsets after container additions.
+- 27 API checks passed using the Windows package's bundled Java runtime, including copy, subsequent item editing, mastery allocation, donation edits, export, reset, malformed values, protected identifiers, revision checks, token rejection and invalid-checksum read-only behavior.
+- Browser interaction verified donation drafts, stash count increasing from 42 to 43 after a copy, copied item level/upgrade values in change review, adding a known mastery to another hero, Chinese/English switching and full reset. No captured console errors or horizontal overflow were observed in the inspected desktop view.
+- Java compilation, Windows app-image packaging, JavaScript syntax and the eight localization checks passed.
+
+These checks verify serialization and interface behavior. The edited outputs have not been loaded in-game. Mastery IDs/names and equipment catalog coverage are limited to verified existing save records; arbitrary item generation, modifier combinations, point-budget parity, mods and Steam resynchronization are not certified. Game scripts and private research/test data are excluded from the source and portable packages.
+
+
 ## v0.4.0 interface language
 
 Recorded on 2026-12-08, Asia/Taipei.
