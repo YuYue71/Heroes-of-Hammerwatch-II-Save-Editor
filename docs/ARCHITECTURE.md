@@ -26,7 +26,7 @@ Scalar edits replace leaf byte ranges. Item additions replace the existing desti
 
 The application never writes to the selected save. Discovery accepts catalog IDs rather than arbitrary client paths. Each launch uses a random loopback port and token. There are no CDN assets, remote APIs, or telemetry.
 
-Build with `build.ps1` using JDK 17 or later. The bundled Gson dependency is covered by its own license. Integration checks in `src/test` require caller-supplied saves and a separate scratch output directory; game saves are deliberately not included.
+Build with `build.ps1` using JDK 17 or later. The bundled Gson dependency is covered by its own license. Game saves are deliberately not included.
 
 ## Interface localization
 

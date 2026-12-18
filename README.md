@@ -57,7 +57,7 @@ java -jar .\HoH2SaveEditor.jar
 
 保留 JAR 旁的 `lib/`. 也可透過 `pom.xml` 載入 Maven/IDE; Maven plugins 與相依元件需先取得
 
-建立 Windows 可攜版時, 使用 Eclipse Temurin JDK 17 執行 `package-windows.ps1`, 輸出位於 `dist/v0.5.1/HoH2SaveEditor/`. 發布時封裝完整資料夾. 原始碼包不含 Java 執行環境
+建立 Windows 可攜版時, 使用 Eclipse Temurin JDK 17 執行 `package-windows.ps1`, 輸出位於 `Releases/v0.5.1/HoH2SaveEditor/`. 若原始碼根目錄名為 `Repo`, Releases 位於其上一層. 可用 `-OutputRoot` 指定其他發布目錄. 發布時封裝完整資料夾. 原始碼包不含 Java 執行環境
 
 </details>
 
@@ -182,7 +182,7 @@ java -jar .\HoH2SaveEditor.jar
 
 Keep `lib/` beside the JAR. The included `pom.xml` supports Maven/IDE use; obtain Maven plugins and dependencies beforehand
 
-For a Windows portable build, run `package-windows.ps1` with Eclipse Temurin JDK 17. Archive its complete output folder, `dist/v0.5.1/HoH2SaveEditor/`. The source archive does not include a Java runtime
+For a Windows portable build, run `package-windows.ps1` with Eclipse Temurin JDK 17. For a source folder named `Repo`, Releases is placed alongside it. Use `-OutputRoot` to choose another release directory. Archive the complete application folder, `Releases/v0.5.1/HoH2SaveEditor/`. The source archive does not include a Java runtime
 
 </details>
 

@@ -1,0 +1,43 @@
+# Local build outputs
+.build/
+dist/
+portable/
+*.jar
+!lib/gson-2.11.0.jar
+*.zip
+# Private saves and game research
+*.hps
+*.hps.bak
+research/
+res/assets.bin
+# Editors and OS files
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Maven and Java compiler output
+target/
+*.class
+
+# Local publication copies and release output
+Repo/
+Releases/
+# Non-distribution files
+/tests/
+/src/test/
+/maintenance/
+PROJECT_CONTEXT.md
+TASK_MAP.md
+PROJECT_INDEX.json
+PROJECT_MANIFEST.json
+CHECKSUMS.json
+.project-id.json
+project-dev-id.json
+/docs/PUBLISHING.md
+.env
+.env.*
+*.key
+*.pem
+*.bak
